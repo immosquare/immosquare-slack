@@ -1,3 +1,8 @@
+## [0.2.4] - 2026-12-04
+
+### Added
+- channels: `Channel.post_direct_message(email, text, bot_name: nil)` sends a direct message from the bot to the active workspace member with that email; returns nil when no active member matches
+
 ## [0.2.3] - 2026-11-22
 
 ### Fixed
