@@ -84,6 +84,21 @@ module ImmosquareSlack
         response
       end
 
+      ##============================================================##
+      ## Sends `text` as a direct message from the bot to the active
+      ## workspace member whose `profile.email` is `email` (requires
+      ## `users:read.email`). Returns nil when no active member has
+      ## that email, so callers can skip people without a Slack
+      ## account; a Slack API error is raised.
+      ##============================================================##
+      def post_direct_message(email, text, bot_name: nil)
+        bot_name ||= ImmosquareSlack.configuration.default_bot_name
+        member     = members_with_emails([email]).first
+        return if member.nil?
+
+        send_message(member["id"], text, bot_name)
+      end
+
       private
 
       ##============================================================##
