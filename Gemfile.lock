@@ -83,11 +83,15 @@ GEM
       crass (~> 1.0.2)
       nokogiri (>= 1.19.5)
     mini_mime (1.1.5)
+    mini_portile2 (2.8.9)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
     multi_xml (0.9.1)
       bigdecimal (>= 3.1, < 5)
+    nokogiri (1.19.7)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.19.7-arm64-darwin)
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-darwin)
@@ -190,4 +194,4 @@ DEPENDENCIES
   webmock
 
 BUNDLED WITH
-  4.0.23
+  4.1.3
