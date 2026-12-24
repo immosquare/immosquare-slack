@@ -12,12 +12,12 @@ module ImmosquareSlack
       ## archived), memoized per process for the lifetime of that
       ## process (a Puma worker or Sidekiq runs for hours/days).
       ##
-      ## Piège : le cache ne reflète que l'état du workspace au
-      ## premier appel. Un channel créé ou renommé ensuite n'y est
-      ## pas. `force: true` rafraîchit le cache sur un échec de
-      ## recherche. Les requêtes simultanées partagent le même
-      ## rafraîchissement pour préserver le quota de conversations.list.
-      ## Une erreur Slack laisse la dernière liste utilisable en cache.
+      ## Pitfall: the cache only reflects the workspace at the first
+      ## call. A channel created or renamed later is not in it.
+      ## `force: true` refreshes the cache after a failed lookup.
+      ## Concurrent calls share the same refresh, to spare the
+      ## conversations.list quota. A Slack error leaves the last list
+      ## usable in the cache.
       ##============================================================##
       def list_channels(force: false)
         cached_channels = @list_channels
@@ -145,8 +145,8 @@ module ImmosquareSlack
       ## `emails`. Without the `users:read.email` scope no profile
       ## carries an email, so nobody matches.
       ##
-      ## Piège : `users.list` renvoie aussi les comptes désactivés,
-      ## qui gardent leur email mais ne peuvent recevoir aucun DM.
+      ## Pitfall: `users.list` also returns deactivated accounts, which
+      ## keep their email but cannot receive any direct message.
       ##============================================================##
       def members_with_emails(emails)
         ImmosquareSlack::User.list_users.select {|m| !m["deleted"] && emails.include?(m.dig("profile", "email")) }
@@ -157,10 +157,10 @@ module ImmosquareSlack
       ## are not in the channel (`channel_id` nil: none of them is
       ## reachable), since Slack would not notify them.
       ##
-      ## Best effort : un DM refusé par Slack est ignoré. Le laisser
-      ## remonter ferait échouer `post_message` après le post dans le
-      ## channel (doublon au retry de l'appelant) ou avant le repli
-      ## sur general (message perdu).
+      ## Best effort: a direct message refused by Slack is ignored.
+      ## Letting the error through would fail `post_message` either
+      ## after the channel post (duplicate when the caller retries) or
+      ## before the fallback to general (message lost).
       ##============================================================##
       def direct_message_unreachable_members(mentioned_members, channel_id, text, bot_name)
         return if mentioned_members.empty? || !ImmosquareSlack.configuration.direct_message_unreachable_mentions

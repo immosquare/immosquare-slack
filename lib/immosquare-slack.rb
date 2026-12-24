@@ -4,9 +4,6 @@ require_relative "immosquare-slack/channel"
 require_relative "immosquare-slack/user"
 
 
-##============================================================##
-## ...
-##============================================================##
 module ImmosquareSlack
   class << self
 
