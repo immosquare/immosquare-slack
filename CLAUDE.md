@@ -6,6 +6,7 @@ Ruby gem pour l'API Slack : poster des messages, lister les channels et les util
 
 ```bash
 bundle install
+bundle exec rspec                                      # API Slack simulée par WebMock, aucun jeton requis
 bundle exec rake immosquare_slack:sample:post_message  # requiert config_dev.yml
 ```
 
@@ -13,12 +14,12 @@ bundle exec rake immosquare_slack:sample:post_message  # requiert config_dev.yml
 
 Namespace `ImmosquareSlack` avec modules qui étendent `SharedMethods` :
 
-| Module        | Rôle                                    |
-| ------------- | --------------------------------------- |
-| Configuration | Stocke `slack_api_token_bot`            |
-| SharedMethods | HTTP (HTTParty), pagination, appels API |
-| Channel       | `list_channels`, `post_message`         |
-| User          | `list_users`                            |
+| Module        | Rôle                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Configuration | Stocke `slack_api_token_bot`, `default_channel`, `default_bot_name` et `direct_message_unreachable_mentions`       |
+| SharedMethods | HTTP (HTTParty), pagination, appels API                                                                            |
+| Channel       | `list_channels`, `post_message`, `post_direct_message`                                                             |
+| User          | `list_users`                                                                                                       |
 
 ## Configuration
 

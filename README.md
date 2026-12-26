@@ -1,6 +1,6 @@
 ---
 created_at: "2023-12-10"
-updated_at: "2026-10-21"
+updated_at: "2026-12-26"
 locale: en
 tags:
   - app:immosquare-slack
@@ -74,6 +74,8 @@ The result is memoized for the lifetime of the process, so a long-running Puma w
 ImmosquareSlack::Channel.list_channels(force: true)
 ```
 
+Threads that ask for a refresh at the same time share a single one, which spares the `conversations.list` rate limit. If Slack answers with an error, the call raises and the previous list stays in the cache.
+
 `ImmosquareSlack::User.list_users` gets a list of all users.
 
 ```ruby
@@ -117,7 +119,7 @@ Using the `post_message` method, you can post a message in a Slack channel and c
 ImmosquareSlack::Channel.post_message(
   "This is a test message",
   channel_name: "test",
-  notify: ["johnDoe@mail.com"],
+  notify: ["john.doe@example.com"],
   notify_text: "Attention please",
   bot_name: "My Bot"
 )
@@ -130,7 +132,7 @@ Attention please <@U012AB3CD>
 This is a test message
 ```
 
-`<@U012AB3CD>` stands in for the id of the member whose `profile.email` is `johnDoe@mail.com`. An address that matches no active member — unknown, or belonging to a deactivated account — is left out, and so is the whole mention when the token cannot read emails. The message is posted under the name "My Bot". If that member has not joined `#test`, they also receive the message as a direct message from the bot.
+`<@U012AB3CD>` stands in for the id of the member whose `profile.email` is `john.doe@example.com`. An address that matches no active member — unknown, or belonging to a deactivated account — is left out, and so is the whole mention when the token cannot read emails. The message is posted under the name "My Bot". If that member has not joined `#test`, they also receive the message as a direct message from the bot.
 
 **Shorthand with defaults**:
 
@@ -164,6 +166,16 @@ ImmosquareSlack.config do |config|
   config.direct_message_unreachable_mentions = false
 end
 ```
+
+## Sending a direct message with ImmosquareSlack::Channel.post_direct_message
+
+`ImmosquareSlack::Channel.post_direct_message` sends a direct message from the bot to one person, found by email address, without going through a channel:
+
+```ruby
+ImmosquareSlack::Channel.post_direct_message("john.doe@example.com", "Your export is ready", bot_name: "My Bot")
+```
+
+`bot_name` is optional and falls back to `default_bot_name`. The address is compared with the `profile.email` of the active members, which requires the `users:read.email` scope. The method returns `nil` when no active member has that address, so a caller can loop over a list without checking first who has a Slack account. Unlike the direct messages that `post_message` sends to mentioned users, a message Slack refuses raises.
 
 ## Errors raised by immosquare-slack
 
