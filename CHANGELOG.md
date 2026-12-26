@@ -1,3 +1,8 @@
+## [0.2.5] - 2026-12-26
+
+### Changed
+- code comments are now all in English; no change in behaviour
+
 ## [0.2.4] - 2026-12-04
 
 ### Added
